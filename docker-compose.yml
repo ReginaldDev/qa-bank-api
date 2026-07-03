@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  qa-bank-api:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - DATABASE_URL=file:/app/data/prod.db
+      - JWT_SECRET=${JWT_SECRET:-qa-bank-docker-secret}
+      - JWT_EXPIRES_IN=1h
+      - REFRESH_TOKEN_EXPIRES_IN=7d
+      - MFA_TOKEN_EXPIRES_IN=60s
+      - QA_MODE=true
+      - ADMIN_SECRET=${ADMIN_SECRET:-qa-bank-admin-secret}
+    volumes:
+      - qa-bank-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  qa-bank-data:
